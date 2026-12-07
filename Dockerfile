@@ -1,21 +1,26 @@
-# Use the lightweight official Python slim image
 FROM python:3.11-slim
 
-# Set the working directory inside the container
 WORKDIR /app
 
-# Copy requirements first and install Python packages
+# Install system dependencies and Microsoft ODBC Driver 18 for SQL Server
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    gnupg2 \
+    unixodbc-dev \
+    && curl -fsSL https://microsoft.com | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://microsoft.com bookworm main" > /etc/apt/sources.list.d/mssql-release.list \
+    && apt-get update \
+    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python libraries
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy all website and Python files into /app
+# Copy website and Python code
 COPY app.py index.html login.html style.css script.js ./
 
-# Create a directory for the SQLite database so it persists across container restarts
-RUN mkdir -p /app/data
-
-# Expose Flask port 5000
 EXPOSE 5000
 
-# Run the Python Flask application
 CMD ["python", "app.py"]

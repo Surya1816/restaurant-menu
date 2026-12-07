@@ -1,9 +1,13 @@
+
 pipeline {
     agent any
 
     environment {
         IMAGE_NAME = "restaurant-menu-app"
         CONTAINER_NAME = "restaurant-menu-container"
+        DB_HOST = "https://amazonaws.com"
+        DB_NAME = "RestaurantDB"
+        DB_USER = "admin"
     }
 
     stages {
@@ -28,9 +32,20 @@ pipeline {
             }
         }
 
-        stage('Deploy Container') {
+        stage('Deploy Container with RDS Connection') {
             steps {
-                sh "docker run -d --name ${CONTAINER_NAME} -p 8081:5000 -v restaurant-db-data:/app/data --restart unless-stopped ${IMAGE_NAME}:latest"
+                withCredentials([string(credentialsId: 'rds-db-password', variable: 'DB_PASS')]) {
+                    sh """
+                    docker run -d --name ${CONTAINER_NAME} \
+                      -p 8081:5000 \
+                      -e DB_HOST="${DB_HOST}" \
+                      -e DB_NAME="${DB_NAME}" \
+                      -e DB_USER="${DB_USER}" \
+                      -e DB_PASS="\${DB_PASS}" \
+                      --restart unless-stopped \
+                      ${IMAGE_NAME}:latest
+                    """
+                }
             }
         }
     }
