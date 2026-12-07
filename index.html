@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malnad Spice Kitchen - Menu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="hero">
+        <h1>Malnad Spice Kitchen</h1>
+        <p>Authentic South Indian & Coastal Flavors</p>
+        <button id="special-btn">Check Today's Chef Special</button>
+    </header>
+
+    <main class="container">
+        <!-- Category Filter Buttons -->
+        <div class="filters">
+            <button class="filter-btn active" data-category="all">All Items</button>
+            <button class="filter-btn" data-category="starters">Starters</button>
+            <button class="filter-btn" data-category="mains">Main Course</button>
+            <button class="filter-btn" data-category="drinks">Beverages</button>
+        </div>
+
+        <!-- Menu Items Grid -->
+        <section class="menu-grid" id="menu-grid">
+            <div class="menu-card" data-category="starters">
+                <div class="item-header">
+                    <h3>Gobi Manchurian</h3>
+                    <span class="price">₹140</span>
+                </div>
+                <p>Crispy cauliflower florets tossed in a spicy garlic-soy glaze.</p>
+                <span class="tag veg">Veg</span>
+            </div>
+
+            <div class="menu-card" data-category="starters">
+                <div class="item-header">
+                    <h3>Chicken Ghee Roast</h3>
+                    <span class="price">₹260</span>
+                </div>
+                <p>Fiery coastal-style chicken roasted in pure aromatic ghee and Byadagi chilies.</p>
+                <span class="tag non-veg">Non-Veg</span>
+            </div>
+
+            <div class="menu-card" data-category="mains">
+                <div class="item-header">
+                    <h3>Neer Dosa & Veg Kurma</h3>
+                    <span class="price">₹120</span>
+                </div>
+                <p>Soft, lacy rice crepes served with coconut-based mixed vegetable curry.</p>
+                <span class="tag veg">Veg</span>
+            </div>
+
+            <div class="menu-card" data-category="mains">
+                <div class="item-header">
+                    <h3>Malnad Mutton Biryani</h3>
+                    <span class="price">₹320</span>
+                </div>
+                <p>Fragrant seeraga samba rice slow-cooked with tender mutton and whole spices.</p>
+                <span class="tag non-veg">Non-Veg</span>
+            </div>
+
+            <div class="menu-card" data-category="drinks">
+                <div class="item-header">
+                    <h3>Chikmagalur Filter Coffee</h3>
+                    <span class="price">₹50</span>
+                </div>
+                <p>Traditional frothy decoction coffee brewed from freshly roasted estate beans.</p>
+                <span class="tag veg">Veg</span>
+            </div>
+
+            <div class="menu-card" data-category="drinks">
+                <div class="item-header">
+                    <h3>Kokum Fizz</h3>
+                    <span class="price">₹80</span>
+                </div>
+                <p>Refreshing coastal kokum extract topped with sparkling soda and roasted cumin.</p>
+                <span class="tag veg">Veg</span>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Malnad Spice Kitchen | Deployed via Docker & Jenkins</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
