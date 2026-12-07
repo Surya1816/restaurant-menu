@@ -1,14 +1,21 @@
-# Use the lightweight official Nginx web server image
-FROM nginx:alpine
+# Use the lightweight official Python slim image
+FROM python:3.11-slim
 
-# Remove default Nginx static assets
-RUN rm -rf /usr/share/nginx/html/*
+# Set the working directory inside the container
+WORKDIR /app
 
-# Copy your static website files into the Nginx web root
-COPY index.html style.css script.js /usr/share/nginx/html/
+# Copy requirements first and install Python packages
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Expose port 80 inside the container
-EXPOSE 80
+# Copy all website and Python files into /app
+COPY app.py index.html login.html style.css script.js ./
 
-# Start Nginx in the foreground
-CMD ["nginx", "-g", "daemon off;"]
+# Create a directory for the SQLite database so it persists across container restarts
+RUN mkdir -p /app/data
+
+# Expose Flask port 5000
+EXPOSE 5000
+
+# Run the Python Flask application
+CMD ["python", "app.py"]

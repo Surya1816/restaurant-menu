@@ -1,3 +1,4 @@
 *.pem
+*.db
 terraform/.terraform/
 terraform/*.tfstate*

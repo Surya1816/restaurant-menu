@@ -30,7 +30,7 @@ pipeline {
 
         stage('Deploy Container') {
             steps {
-                sh "docker run -d --name ${CONTAINER_NAME} -p 8081:80 --restart unless-stopped ${IMAGE_NAME}:latest"
+                sh "docker run -d --name ${CONTAINER_NAME} -p 8081:5000 -v restaurant-db-data:/app/data --restart unless-stopped ${IMAGE_NAME}:latest"
             }
         }
     }
