@@ -7,9 +7,9 @@ pipeline {
     }
 
     stages {
-        stage('Clone Repository') {
+        stage('Checkout Code') {
             steps {
-                git branch: 'main', url: 'https://github.com'
+                checkout scm
             }
         }
 
@@ -30,7 +30,6 @@ pipeline {
 
         stage('Deploy Container') {
             steps {
-                // Maps EC2 port 8081 to container port 80 (since Jenkins uses 8080)
                 sh "docker run -d --name ${CONTAINER_NAME} -p 8081:80 --restart unless-stopped ${IMAGE_NAME}:latest"
             }
         }
