@@ -81,11 +81,6 @@ A full-stack restaurant table check-in and digital menu web application deployed
 ---
 
 ## Project Showcase (Screenshots)
-* *(Upload your screenshots to a `screenshots/` folder in GitHub and link them here!)*
-  * **Customer Check-In & Menu UI:** `screenshots/checkin-ui.png` & `screenshots/menu-ui.png`
-  * **Jenkins Pipeline Console & Build:** `screenshots/jenkins-build.png`
-  * **AWS EC2 & RDS Infrastructure:** `screenshots/aws-rds-ec2.png`
-  * **Live Customer Records in SSMS:** `screenshots/ssms-records.png`
 
   ### Customer Check-In & Menu UI
 ![Customer Check-In Screen](screenshots/checkin-ui.png)
