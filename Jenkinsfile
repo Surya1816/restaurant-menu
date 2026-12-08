@@ -1,11 +1,10 @@
-
 pipeline {
     agent any
 
     environment {
         IMAGE_NAME = "restaurant-menu-app"
         CONTAINER_NAME = "restaurant-menu-container"
-        DB_HOST = "https://amazonaws.com"
+        DB_HOST = "restaurant-db.c3eemm64gh87.ap-south-1.rds.amazonaws.com"
         DB_NAME = "RestaurantDB"
         DB_USER = "admin"
     }
