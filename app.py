@@ -1,5 +1,5 @@
 import os
-import pyodbc
+import pymssql
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from datetime import datetime
@@ -7,34 +7,27 @@ from datetime import datetime
 app = Flask(__name__, static_folder='.')
 CORS(app)
 
-# Read database credentials securely from Environment Variables
-DB_HOST = os.environ.get("DB_HOST", "YOUR_RDS_ENDPOINT_HERE")
+DB_HOST = os.environ.get("DB_HOST", "")
 DB_NAME = os.environ.get("DB_NAME", "RestaurantDB")
 DB_USER = os.environ.get("DB_USER", "admin")
-DB_PASS = os.environ.get("DB_PASS", "YOUR_DB_PASSWORD_HERE")
+DB_PASS = os.environ.get("DB_PASS", "")
 
 def get_db_connection(database=DB_NAME):
-    conn_str = (
-        f"DRIVER={{ODBC Driver 18 for SQL Server}};"
-        f"SERVER={DB_HOST},1433;"
-        f"DATABASE={database};"
-        f"UID={DB_USER};"
-        f"PWD={DB_PASS};"
-        f"Encrypt=yes;"
-        f"TrustServerCertificate=yes;"
+    return pymssql.connect(
+        server=DB_HOST,
+        port=1433,
+        user=DB_USER,
+        password=DB_PASS,
+        database=database
     )
-    return pyodbc.connect(conn_str)
 
-# 1. Create the database and table automatically if they don't exist
 def init_db():
-    # Connect to 'master' first to create RestaurantDB if needed
     master_conn = get_db_connection(database="master")
-    master_conn.autocommit = True
+    master_conn.autocommit(True)
     master_cursor = master_conn.cursor()
     master_cursor.execute(f"IF DB_ID('{DB_NAME}') IS NULL CREATE DATABASE [{DB_NAME}]")
     master_conn.close()
 
-    # Now connect to RestaurantDB and create the table
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
@@ -50,7 +43,6 @@ def init_db():
     conn.commit()
     conn.close()
 
-# 2. Serve the HTML, CSS, and JS files
 @app.route('/')
 def home():
     return send_from_directory('.', 'login.html')
@@ -59,7 +51,6 @@ def home():
 def serve_static(filename):
     return send_from_directory('.', filename)
 
-# 3. Save customer check-in details to AWS RDS SQL Server
 @app.route('/api/checkin', methods=['POST'])
 def save_checkin():
     data = request.get_json()
@@ -74,7 +65,7 @@ def save_checkin():
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO customer_checkins (name, table_number, mobile_number, checkin_time) VALUES (?, ?, ?, ?)",
+        "INSERT INTO customer_checkins (name, table_number, mobile_number, checkin_time) VALUES (%s, %s, %s, %s)",
         (name, table_number, mobile_number, checkin_time)
     )
     conn.commit()
@@ -82,14 +73,12 @@ def save_checkin():
 
     return jsonify({"message": "Check-in saved to AWS RDS!"}), 201
 
-# 4. View all checked-in customers from AWS RDS
 @app.route('/api/customers', methods=['GET'])
 def get_customers():
     conn = get_db_connection()
-    cursor = conn.cursor()
+    cursor = conn.cursor(as_dict=True)
     cursor.execute("SELECT id, name, table_number, mobile_number, checkin_time FROM customer_checkins ORDER BY id DESC")
-    columns = [column[0] for column in cursor.description]
-    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+    rows = cursor.fetchall()
     conn.close()
     return jsonify(rows)
 
